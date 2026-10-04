@@ -5,37 +5,42 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 
-
 def main():
-    load_dotenv()
-    api_key = os.environ.get("OPENROUTER_API_KEY")
-
-    client = OpenAI(
-        base_url= "https://openrouter.ai/api/v1",
-        api_key = api_key,
-    )
-
     parser = argparse.ArgumentParser(description="Chatbot")
     parser.add_argument("user_prompt", type=str, help="User prompt")
     args = parser.parse_args()
 
-    prompt = [
-            {
-        "role": "user",
-        "content": args.user_prompt,
-            }
-        ]
-
-    response = client.chat.completions.create(
-    model = "openrouter/free",
-    messages = prompt,
+    load_dotenv()
+    api_key = os.environ.get("OPENROUTER_API_KEY")
+    if not api_key:
+        raise RuntimeError("OPENROUTER_API_KEY environment variable not set")
+    
+    client = OpenAI(
+        base_url= "https://openrouter.ai/api/v1",
+        api_key = api_key,
     )
+    messages = [
+        {
+            "role": "user",
+            "content": args.user_prompt,
+         }
+    ]
+    generate_content(client, messages)
 
-    if response.usage is not None:
-        print(f"User prompt:\n{prompt[0]['content']}")
-        print(f"Prompt tokens: {response.usage.prompt_tokens}")
-        print(f"Response tokens: {response.usage.completion_tokens}")
-        print(f"Response:\n{response.choices[0].message.content}")
+
+def generate_content(client: OpenAI, messages: list):
+    response = client.chat.completions.create(
+        model = "openrouter/free",
+        messages = messages,
+    )
+  
+    if not response.usage:
+        raise RuntimeError("API response a is malformed")
+    print(f"User prompt:\n{messages[0]['content']}")  # is args.user_prompt better or prompt[0]['content']?
+    print(f"Prompt tokens: {response.usage.prompt_tokens}")
+    print(f"Response tokens: {response.usage.completion_tokens}")
+    print(f"Response:\n{response.choices[0].message.content}")
+
 
 if __name__ == "__main__":
     main()
