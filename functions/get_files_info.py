@@ -9,25 +9,13 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
         if not os.path.isdir(target_dir):
             return f'Error: "{directory}" is not a directory'
         
-        
-        def directory_meta_data(directory_path: str, names: list):
-            if len(names) == 0:
-                return "" 
-            first = names[0]
-            full = os.path.join(directory_path, first)
-            line = f"{full}: file_size={os.path.getsize(full)}, is_dir={os.path.isdir(full)}"
-            if os.path.isdir(full):
-                sub = directory_meta_data(full, os.listdir(full))
-            else:
-                return line
-            rest = directory_meta_data(directory_path, names[1:])
-            return line +"\n"+ sub +"\n"+ rest 
-        data = directory_meta_data(target_dir, os.listdir(target_dir))
-        print(data)
-        return f'Success: "{directory}" is within the working directory'
-                
-
-
+        def get_meta_data(target_dir: str) -> str:
+            meta = f""
+            for item in os.listdir(target_dir):
+                meta += (f"- {item}: file_size={os.path.getsize(os.path.join(target_dir, item))} bytes, is_dir={os.path.isdir(os.path.join(target_dir, item))}\n")
+            return meta
+        return get_meta_data(target_dir)
+    
     except Exception as err:
         return f"Error: {err}"
         
