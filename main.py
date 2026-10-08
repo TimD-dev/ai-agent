@@ -3,7 +3,7 @@ import argparse
 
 from dotenv import load_dotenv
 from openai import OpenAI
-
+from prompts import system_prompt
 
 def main():
     parser = argparse.ArgumentParser(description="Chatbot")
@@ -21,18 +21,22 @@ def main():
         api_key = api_key,
     )
     messages = [
-        {
-            "role": "user",
-            "content": args.user_prompt,
-         }
+        
+            {"role": "system",
+            "content": system_prompt},
+
+            {"role": "user",
+            "content": args.user_prompt},
+
     ]
     generate_content(args, client, messages)
 
     
 def generate_content(args, client: OpenAI, messages: list):
     response = client.chat.completions.create(
-        model = "openrouter/free",
-        messages = messages,
+        model="openrouter/free",
+        messages=messages,
+        temperature=0,
     )
     if args.verbose:
             print(f"User prompt:\n{args.user_prompt}") 
