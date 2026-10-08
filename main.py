@@ -1,9 +1,12 @@
 import os
 import argparse
+import json
 
 from dotenv import load_dotenv
 from openai import OpenAI
+
 from prompts import system_prompt
+from call_fucntions import available_functions
 
 def main():
     parser = argparse.ArgumentParser(description="Chatbot")
@@ -36,15 +39,24 @@ def generate_content(args, client: OpenAI, messages: list):
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
-        temperature=0,
+        tools=available_functions,
     )
     if args.verbose:
             print(f"User prompt:\n{args.user_prompt}") 
             print(f"Prompt tokens: {response.usage.prompt_tokens}")
             print(f"Response tokens: {response.usage.completion_tokens}")
     if not response.usage:
-        raise RuntimeError("API response a is malformed") # is args.user_prompt better or prompt[0]['content']?
-    print(f"Response:\n{response.choices[0].message.content}")
+        raise RuntimeError("API response a is malformed")
+    
+    if not response.choices[0].message.tool_calls:
+        print(f"Response:\n{response.choices[0].message.content}")
+         
+    for tool_call in response.choices[0].message.tool_calls:
+        if tool_call.type != "function":
+            continue
+        function_args = json.loads(tool_call.function.arguments or "{}")
+        print(f"Calling function: {tool_call.function.name}({function_args})")
+    
       
 
 if __name__ == "__main__":
