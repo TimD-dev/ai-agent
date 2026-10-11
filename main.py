@@ -6,7 +6,8 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 from prompts import system_prompt
-from call_fucntions import available_functions
+from call_functions import available_functions
+from call_functions import call_function
 
 def main():
     parser = argparse.ArgumentParser(description="Chatbot")
@@ -51,14 +52,17 @@ def generate_content(args, client: OpenAI, messages: list):
     
     if not response.choices[0].message.tool_calls:
         print(f"Response:\n{response.choices[0].message.content}")
-         
+        return
+
     for tool_call in response.choices[0].message.tool_calls:
         if tool_call.type != "function":
             continue
-        function_args = json.loads(tool_call.function.arguments or "{}")
-        print(f"Calling function: {tool_call.function.name}({function_args})")
+        result_message = call_function(tool_call, True if args.verbose else False)
+        if not result_message["content"]:
+            raise RuntimeError(f"Empty function response for {tool_call.function.name}")
+        if args.verbose:
+            print(f"-> {result_message['content']}")
     
       
-
 if __name__ == "__main__":
     main()
