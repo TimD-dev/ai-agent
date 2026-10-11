@@ -45,6 +45,7 @@ def generate_content(args, client: OpenAI, messages: list):
             print(f"User prompt:\n{args.user_prompt}") 
             print(f"Prompt tokens: {response.usage.prompt_tokens}")
             print(f"Response tokens: {response.usage.completion_tokens}")
+            print(f"Model used: {response.model}")
     if not response.usage:
         raise RuntimeError("API response a is malformed")
     
